@@ -1,34 +1,11 @@
 ---
 name: principle-boundary-discipline
-description: "在接入校验、错误处理或框架 adapter 时应用。把守卫集中在系统边界（CLI、config、network、外部 API）；信任内部类型，把业务逻辑留在纯函数里。"
+description: "Apply when wiring validation, error handling, or framework adapters. Concentrate guards at system boundaries (CLI, config, network, external APIs); trust internal types and keep business logic in pure functions."
 disable-model-invocation: true
 ---
 
 # Boundary Discipline（边界纪律）
 
-把校验、类型收窄和错误处理放在系统边界上。无条件信任内部代码。业务逻辑住在纯函数里。外壳要薄而机械。
+数据跨过系统边界（CLI 参数、配置文件、外部 API、网络）的地方才校验、收窄类型、处理错误。内部信任类型：不重复校验，也不做冗余的 nil 检查。在边界把原始数据解析成领域类型，让传输类型和框架类型离开公开表面。业务逻辑住在没有框架依赖的纯函数里。调用它们的 shell 要薄。
 
-**为什么：** 散落的校验嘈杂、冗余，还制造虚假安全感。让逻辑远离框架布线，才能脱离框架测试它。
-
-**模式：**
-- **在边界上**（CLI 参数、config 文件、外部 API、网络协议）：校验、返回错误、防御性处理。
-- **在系统内部：** 类型化数据、错误传播、不重复校验。信任类型。
-- **跨越边界时：** 暴露领域概念，而不是边界的私有表示。通用机制留在内部，专用策略放在边缘。
-
-**应用：**
-
-校验与错误处理：
-- 在解析时校验 config（边界），而不是在业务逻辑内部
-- 在边界把原始数据解析成领域类型
-- 不要把 transport、storage、框架或 wire 类型通过公共表面再导出
-- 边界已校验过，就不在调用链深处做冗余 nil check
-
-代码组织：
-- 业务逻辑放进不依赖框架的纯函数
-- parse 函数：从原始字节到类型化状态的纯变换
-- prompt 构造：结构化状态进，字符串出
-- 评分与评估：从状态到结果的纯变换
-
-**检验：**
-- "这份数据此刻正在跨越系统边界吗？" 如果不是，这次校验就是冗余。
-- "这能不能是一个外壳只管调用的纯函数？" 如果能，就把它提取出来。
+两个检验。这份数据现在是否正在跨边界？不是的话，校验就是冗余的。它能不能变成一个纯函数、由 shell 去调？能的话就抽出来。

@@ -30,7 +30,7 @@ Cursor 会确认 plugin 已安装。
 
 在 setup 结尾，`/setup-pstack` 会在你的项目里寻找能证明 app 行为的手段——一个 `verify-*` skill 或一套现成的 harness。如果两者都没找到，它会提议一次：用 [`/create-verification-skill`](../../skills/create-verification-skill/SKILL.md) 生成一个。
 
-答应的话，它会写出 `.cursor/skills/verify-<app>/`——一个项目本地的 skill，教 agent 像用户一样驱动你的 app，并在交付之前先证明它自己能跑通一次。拒绝的话 setup 就继续往下走。你随时可以自己运行 `/create-verification-skill`。[验证并交付](./06-verify-and-ship.md#create-a-project-verification-skill)讲了它什么时候值得存在。
+答应的话，它会写出 `.cursor/skills/verify-<app>/`——一个项目本地的 skill，教 agent 像用户一样驱动你的 app，并在交付之前先证明它自己能跑通一次。拒绝的话 setup 就继续往下走。你随时可以自己运行 `/create-verification-skill`。[验证并交付](./06-verify-and-ship.md#创建项目-verification-skill)讲了它什么时候值得存在。
 
 setup 结束后，开一个新聊天。模型 rule 对新会话生效。
 

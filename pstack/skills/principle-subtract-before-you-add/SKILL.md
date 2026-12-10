@@ -1,18 +1,15 @@
 ---
 name: principle-subtract-before-you-add
-description: "在安排一次新增、重构或重写的顺序时应用。先移除死代码、冗余校验器和存根引用，再在更简单的地基上构建。"
+description: "Apply when sequencing an addition, refactor, or rewrite. Remove dead code, redundant validators, and stub references first, then build on the simpler base."
 disable-model-invocation: true
 ---
 
 # Subtract Before You Add（先减后加）
 
-演进一个系统时，先移除复杂度，再构建。
-
-**为什么：** 给复杂系统做加法会让复杂度复利。先移除留下的代码更少、暴露本质结构，而且通常让下一个设计显而易见。默认做减法。
+演进一个系统时，先移除复杂度，再构建。默认做减法。
 
 让简化成为持续投入。离开时让设计比你来时更简单、能力更强，而表面同等或更小。
 
-**模式：**
 - 把移除排在构建之前
 - 先砍再抛光（投入质量之前先到最小）
 - 按观察到的用法设计，不按推测的边角情形

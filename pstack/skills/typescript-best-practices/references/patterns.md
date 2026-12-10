@@ -9,9 +9,13 @@
 ```ts
 type AgentId = string & { readonly __brand: "AgentId" };
 
+function isAgentId(input: string): input is AgentId {
+  return isUUID(input);
+}
+
 function parseAgentId(input: string): AgentId {
-  if (!isUUID(input)) throw new Error(`Invalid agent id: ${input}`);
-  return input as AgentId;
+  if (!isAgentId(input)) throw new Error(`Invalid agent id: ${input}`);
+  return input;
 }
 
 function focusAgent(id: AgentId): void {
@@ -153,27 +157,38 @@ function parseUser(input: unknown): User {
 每个 `as` 是潜在的运行时崩溃。只在类型系统验证了声称之后 cast。
 
 ```ts
+import { z } from "zod";
+
 // 别
 const user = data as User;
 
-// 要。在边界挣到 cast。
-function parseUser(data: unknown): User {
-  if (typeof data !== "object" || data === null) {
-    throw new Error("expected object");
-  }
-  if (!("id" in data) || typeof (data as Record<string, unknown>).id !== "string") {
-    throw new Error("expected id");
-  }
-  // ... 校验所有字段
-  return data as User; // OK，完整验证后挣得的 cast
+// 别
+function isUser(data: unknown): data is User {
+  return typeof data === "object" && data !== null && "id" in data;
 }
+
+// 要
+const userSchema = z.object({ id: z.string(), name: z.string() });
+type User = z.infer<typeof userSchema>;
+
+function parseUser(data: unknown): User {
+  return userSchema.parse(data);
+}
+```
+
+类型先存在时，用它证明的类型给校验器加注解。编译器就会拒绝一个证明少于该类型的校验器。把下面对象里的 `name` 删掉，赋值就编译失败。
+
+```ts
+type User = { id: string; name: string };
+
+const userSchema: z.ZodType<User> = z.object({ id: z.string(), name: z.string() });
 ```
 
 从现有代码里重构掉 `as` 时，先弄清 TypeScript 为什么推不出来：
 
 - 缺判别字段：加一个，换成 discriminated union。
 - 源类型太宽（如 `Record<string, unknown>`）：收窄它。
-- 边界无类型：加解析函数或 schema。
+- 边界无类型：用拥有这个形态的 schema 解析。没有 schema 时才加。
 - 真的表达不了：用 branded type 或 `satisfies`。
 
 ## 收窄层级

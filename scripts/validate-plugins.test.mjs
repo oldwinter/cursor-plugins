@@ -148,10 +148,17 @@ test("workflow validates pull requests and merged main reproducibly", () => {
     join(root, ".github/workflows/validate-plugins.yml"),
     "utf8"
   );
-  assert.match(text, /on:\n  pull_request:\n  push:\n    branches: \[main\]/);
-  assert.doesNotMatch(text, /\n\s+paths:/);
-  assert.doesNotMatch(text, /npm install/);
+  assert.match(text, /pull_request:/);
+  assert.match(text, /push:\n    branches: \[main\]/);
+  assert.match(text, /npm install --no-save ajv ajv-formats fast-check@4\.5\.3/);
   assert.match(text, /node --test scripts\/validate-plugins\.test\.mjs/);
+  assert.match(text, /node scripts\/validate-plugins\.mjs/);
+  assert.match(text, /node --test scripts\/test\/\*\.test\.mjs/);
+  assert.match(text, /node scripts\/generate-pstack-harness-trees\.mjs --check/);
+  assert.match(
+    text,
+    /node --disable-warning=ExperimentalWarning --test pstack\/skills\/\*\/scripts\/test\/\*\.test\.ts/
+  );
 });
 
 test("plugin schema reuses the strict semantic-version definition", () => {

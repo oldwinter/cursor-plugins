@@ -28,7 +28,7 @@ update 模式会改变后续流程：
 
 fan out 之前先定位当前工作区的 transcript。系统提示里有该工作区的 `agent-transcripts/` 目录，只用那个路径。不要 glob `~/.cursor/projects/*/`——那会跨越工作区边界、读到无关项目的私密聊天。
 
-在该范围内调查最近的 agent 对话找重复模式。并行跑多个 subagent 分片扫历史（如最近 2-4 周，切成 3 片让每片材料够厚）。每个分片挖掘 subagent 读父级提供的工作区路径下的 transcript，找下面的信号，返回它看到的模式的简短结构化清单并附证据指针。默认值得找的信号：
+在该范围内调查最近的 agent 对话找重复模式。并行跑多个 subagent 分片扫历史（如最近 2-4 周，切成 3 片让每片材料够厚）。按 **poteto-mode** skill 的 Subagents 节，按任务给每个 subagent 选 reasoning 档位。每个分片挖掘 subagent 读父级提供的工作区路径下的 transcript，找下面的信号，返回它看到的模式的简短结构化清单并附证据指针。默认值得找的信号：
 
 - 回复偏好（长度、语气、格式、"说人话"类纠正）
 - 委托习惯（subagent、模型、专门化工作流、并行度）

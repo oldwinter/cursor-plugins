@@ -1,13 +1,25 @@
 ### Autopilot-full
 
-**你拥有判定，永远不拥有 PR。每个 PR 一个 owner 从 build 开到 merge，没有你干净的 swarm 判定什么都不许合。** 用于 "autopilot this queue"、"full autopilot"、每 PR 一 owner 的工程。Orchestrate 跑常设工程：coordinator 自己落已验证的工作、worker 从不合并。这里每个 PR 的 owner 走完整个生命周期直到合并，root 只保留验证、会签和审计。
+**你拥有判定，永远不拥有 PR。每个 PR 一个 owner 从 build 带到 merge，你的 swarm 从没写过这些代码，并且证明了将要落地的代码之前，什么都不许合。**
 
-1. **标出 operator 的条目并遵守 state-then-wait。** operator 点名的条目留在 operator 手里：operator review、operator 点击，没有 owner 合它。operator 要你陈述协议或计划时，交付陈述然后停——只有 operator 明确说 go 才开始执行。那一声 go 上，武装一个带完整工程目标的 `/goal`。goal 跨回合延续直到队列清空。
-2. **每 PR spawn 一个 owner，带全生命周期和早期轨迹。** 工程只解析一次 forge。GitHub CLI（`gh`）是默认。`command -v origin` 成功且 Origin 能解析该仓库时，用 `origin pr ...` 做 PR 的 create、edit、view、watch 和 merge。否则留在 `gh` 并记录回退。绝不要求 Graphite（`gt`）。每 PR 一个 Cursor cloud agent，拥有：build、首次推送、ready 状态的 PR、真实产物上的自证（**prove-it-works** 原则 skill）、按 `../references/bugbot-triage.md` 的怀疑式 Bugbot 分诊、过一遍 slop 清理（`cursor-team-kit` plugin 的 `deslop` skill，`/deslop`）、`/no-comments`（**no-comments** skill）、rebase 到当前 trunk、babysit 到绿（`playbooks/babysit.md`）、以及合并本身。约 15 分钟内，每个 owner 按 **show-me-your-work** skill 开一条 `decisions.tsv` 轨迹、推上第一个 branch 快照、把 PR 开成 ready——绝不用 draft。PR 开在自证之前，让 URL、决策和 check 构成持久轨迹。`decisions.tsv` 保持未提交、随报告交回。rebase 永远在 babysit 之前，从不等漂移或冲突。合并是唯一 owner 不许独自走的步骤——步骤 4 给它上闸。
-3. **owner 真并行，绝不叠 stack。** PR 自包含时多个 owner 同时跑：每个 branch 一个写者、文件不相交、跨 PR 漂移由 rebase 吸收。只有真正重叠的工作串行。自包含 PR 直接从 main 拉 branch，有时序的工作 merge-再-branch。一个例外：必须拆真正有依赖的改动的 owner 可以持有短的私有 base-branch stack。
-4. **每个 merge-ready 头在合并前经 swarm 验证。** 在 owner 的 merge-ready head SHA 上，按 **swarm** skill fan out 并行独立 verifier，聚合成一个判定。各条道：在那个 SHA 上重跑 gate。在改动触及的真实 surface 上实机证明承重行为（按改动需要 `cursor-team-kit` 的 `control-cli` 或 `control-ui`）。审计回执和 diff，不信任 PR body。**对 trunk 的回归道。** 在当前 trunk 上跑同一个承重场景。trunk 没有该功能就记下这个事实，改为 gate diff 新增的行为加用户等待的终态，而不是假装 trunk 产得出来。实机道是地板，没有它的判定不干净。没有 root 的干净判定就没有合并。发现退回 owner 做向前修复，新 head 拿一轮新 swarm 和新判定。
-5. **干净判定下 owner 合并并接下一个条目。** owner 只从刚 rebase 到 trunk 的 head 合并。merge-ready 报告是在 trunk 最新的 head 上做出的，swarm 判定钉住那个 SHA。合并前 trunk 又动了，`playbooks/shipping.md` 的 patch-id 规则管辖重验。新 head 作废判定，除非 patch-id 未变。owner 经解析出的 forge squash-merge 自己的 PR，然后从队列接下一个自包含条目。operator 的完全自主授权加 root 的干净判定，构成 babysit 永远不会有的合并授权。operator 点名的条目停在 merge-ready，等 operator 的点击。
-6. **跑 root 层。** 对钉住的 gate 或预算值做一次真正的新抬高（CI 只许收紧的限制）需要你新鲜会签——只在 verifier 证明之后给。吸收已落上 main 的值是漂移，不是抬高。大约每 30 分钟对所有 owner 跑一轮审计 tick。本地 root 把每次 tick 武装成真的终端 `/loop`：循环用被监视 shell 的 30 分钟 sleep 并发出 output-notification 哨兵。cloud root 改用现有的 cloud-sleeper 唤醒链。节奏绝不交给记忆或有损的完成通知。每个 tick：用 `git show origin/main:pstack/skills/poteto-mode/playbooks/autopilot-full.md` 从 trunk 重读本 playbook，再重读武装的 `/goal`。对照两者审计运作。漂移在当 tick 修。用通用的活性或状态检查探每个 owner，收决策轨迹。只把副作用算进度：commit、push、PR 或 check 差值、store 报告。过了预期运行时间还没副作用的 lane 按卡死处理：立即解职并派替补。别等礼貌的返回。合并成批时跑一轮 retro 和合并后 bot 评论清扫。
-7. **operator 说停就立即解职。** operator 的 hold 或 stand-down 作为零写命令立即到达每个 owner。owner 持有自己的 brief 直到 operator 释放。
+判定覆盖一个 patch，绿 CI 覆盖一个 head。第 4 步完整 swarm 只跑一次，只有重大改动才再跑。`playbooks/shipping.md` 的 patch-id 规则可以延续某条 lane 的结果，每个新 head 都要自己的绿 CI。
 
-**回复：** 队列：每个 PR 的 owner、状态、head SHA。每个判定及产出它的 swarm。合了什么、每个 owner 接了什么。给了哪些会签及为什么。开着的 operator gate。收来的决策轨迹在哪。
+1. **operator 的闸门优先。** 授权只覆盖队列里的条目，所以 operator 点名为自己的条目、以及队列外的 PR，都停在 merge-ready。要求陈述计划不是 go。
+2. **每 PR spawn 一个 owner，并把工作留在替补找得到的地方。** 工程只解析一次 forge。GitHub CLI（`gh`）是默认。`command -v origin` 成功且 Origin 能解析该仓库时，每个 PR 操作都用 `origin pr`。否则留在 `gh` 并记录回退。绝不要求 Graphite（`gt`）。每个 owner 是一个 Cursor cloud agent：构建、按 `playbooks/opening-a-pr.md` 开 PR、在真实产物上证明改动、按 `playbooks/babysit.md` babysit 到绿，并在第 4、5 步放行后合并。那个 playbook 说要上报 rebase 的地方，owner 自己 rebase 自己的 branch，并用 `git push --force-with-lease` 发布。
+
+   早点开 PR，让 CI 和 bot 跟着工作一起跑。代码只有在过完 slop 清理（`cursor-team-kit` plugin 的 `deslop` skill，`/deslop`）和 `/no-comments` 之后才算就绪，所以完整 swarm 跑在完成的代码上。然后 rebase 到当前 trunk，自证之前先报 code-ready head，让验证跑在 patch 将要落地的基座上。之后每个 head 都报，自证、CI 和 babysit 都完成后报 merge-ready。修复轮次留在那个基座上，除非 trunk 冲突、弄坏 CI、或落地了已知的同文件并发改动，因为每次 rebase 都重启 CI。code-ready 推送之前，以及之后需要 verifier 的推送之前，在已提交的 head 上跑仓库对受影响路径的检查。
+
+   假定 VM 会死。开工后不久就推送，并按 **show-me-your-work** skill 在 root agent 的 store（路径在系统提示里）开一条决策轨迹，然后每完成一个单元就先推再开始下一个。谁 spawn 了 subagent，就把 id、状态、以及这类任务既往 run 的 stuck-after 时限记进那个 store，这样父级死了 root 还能探它。只 force-push 自己的 branch，`--force-with-lease` 钉在你上次推过或接管过的 SHA 上；任何不是你做的推送，停下并上报 root。
+3. **owner 从 trunk 并行开，绝不堆叠，** 这样每个 PR 都落在自己的基座上。
+4. **swarm 验证一次。** 完整 swarm 在 code-ready head 跑一次。只有新行为、重设计或大块新 diff 才再跑完整 swarm。rebase、解合并冲突或小修复，在新 head 上用单个 verifier；只改措辞的不用。按 **swarm** skill 在 code-ready SHA 上 fan out 独立 verifier。它们重跑 gate，经 control skill（例如 `cursor-team-kit` 的 `control-ui` 或 `control-cli`）或点名的驱动，在真实 surface 上实机证明承重行为，并审计 diff。没有实机 lane，或你还没审计 merge-ready 报告的回执，判定就不算干净，因为没有 lane 会信任自己没查过的声称。
+
+   只为你能展示的问题阻塞 PR：这个 head 上一次失败的运行，或 PR 写错的文档行。PR 的基座（trunk，或 stack 里它下面的 PR）已经有的问题不阻塞，除非这个 PR 复制了它或新碰到了它。只有用户会撞上的 bug、失败的 gate、或交付出去的错误文档才阻塞，其余进 follow-up。
+5. **owner 只合并你验证过、并且在它将落地的 trunk 上测过的东西。** 单凭绿 CI 永远不授权合并。swarm 的 lane 开工之后，合并准备 rebase 到当前 trunk，报新 head，等绿 CI。
+
+   合并正前方拉 trunk，问它的改动会不会影响这个 patch，因为每次 trunk 一动就 rebase 永远停不下来。将要落地的代码从没被测过时才 rebase 并等 CI，例如冲突、两边都改了的文件、或 PR 该跑哪些 check 变了。两边都改了 lockfile 时，如果冻结安装在合并结果上通过，且 PR 改动的包在那里的解析和 head 上一样，就不需要 rebase，因为这次安装测的就是将要落地的 lockfile；安装失败意味着 rebase 必须修好它。trunk 改了 patch 的调用方，或 patch 依赖的东西（它调用的代码、依赖版本），就在合并结果上跑 patch 的检查，通过再合。否则直接合。如果 trunk 会在合并准备之后逼出第三次 rebase，停下并上报 root，由它给撞车的工作排顺序。
+6. **跑 root 层。** 任何放宽 gate 的事，例如抬高预算或加 allowlist 条目，都要先有 verifier 的证明，再有你的新鲜会签，因为想要绿的是 owner。授权覆盖审批时，这份会签就是审批，owner 的记录指向你的会签，给 lane 去查。被关掉或软失败的 check 永远拿出来，因为它不再守每一种情况。绝不给出或绕过 forge 强制的审批，因为没有会签能覆盖它。
+
+   operator 说 go 时，武装 `/loop 1h` 审计到没有委托工作剩下，因为长跑会漂、agent 会静静卡住。每一轮从 trunk 重读本 playbook，并修漂移，例如没报的 head 或没记录的 agent，让它的 owner 记下来，因为漂移是记录的缺口，不是卡死。它探每个 agent，直到叶子 lane，并按副作用判断，因为状态文本和摘要能藏住卡住的子级。agent 报错、开不了回合、或过了 stuck-after 时限还没有新东西，就是卡住；到第一轮还没推送、也没写轨迹行的 owner 也是。等你或 operator 的那个不算卡住，所以回答它。卡住的 agent 立刻替换，不等它的停止落地。这一轮给 operator 改变了什么，就按 **ketchup** skill 收尾跟上；什么都没改变就保持安静。
+7. **operator 说停就立即解职。** hold 作为零写命令到达每个 owner。各自报告停在哪，并持有自己的 brief 直到 operator 释放。
+
+**回复：** 按 **ketchup** skill 跟上 operator，覆盖每个 PR 的状态和判定、合了什么、会签及原因、开着的 operator 闸门、搁置的 follow-up，并链接到每个 PR 和轨迹。

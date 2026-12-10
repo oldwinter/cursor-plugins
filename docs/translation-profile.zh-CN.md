@@ -6,7 +6,7 @@
 
 - 上游项目：https://github.com/cursor/plugins（仅 `pstack/` 目录，MIT）
 - 中文 fork：https://github.com/oldwinter/cursor-plugins
-- 当前同步的上游 commit：`c1c0a32802223f4be824112dd83d33ad29a8b26c`
+- 当前同步的上游 commit：`98e32c3e777d25ace5e11f97a2760ec77aad4a1b`
 - 主要安装面：Cursor 本地 plugin 目录 `~/.cursor/plugins/local/pstack`
 - 目标用户：使用 Cursor 的中文开发者
 - 用户安装后实际读取的入口文件：`pstack/.cursor-plugin/plugin.json`、`pstack/skills/**/SKILL.md`、`pstack/agents/*.md`、以及各 skill 的 `references/`、`playbooks/`、`scripts/`
@@ -74,3 +74,10 @@
 - `automations/benny/` 下的 `SKILL.md` 是 automation 直接读取的指令文件，不是注册的 plugin skill；其中的安全边界（不创建/更新 automation、secret 不入库、Slack 写禁令）不得弱化。
 - `show-me-your-work/scripts/log.sh`、`poteto-mode/scripts/worktree-audit.sh` 等脚本：注释中文化，输出 token（表头、bucket、usage）保持英文契约。
 - TypeScript 脚本：仅注释中文化；`@ts-expect-error` 等编译指令保持原样。
+
+## 本轮已知例外（上游 `98e32c3e`）
+
+- `pstack/skills/**/SKILL.md` 与 agent 的 frontmatter `name:`、`description:` 保持上游英文，供 skill 路由使用。正文、指南、README 和示例 prompt 的自然语言为简体中文。
+- 本轮上游重写或新增、且未逐段中文化的用户可见英文：`pstack/skills/how/`、`why/`、`architect/`、`arena/`、`interrogate/`、`reflect/`、`unslop/`、`technical-writing/`、`setup-pstack/`、`poteto-mode/SKILL.md`，以及新增的 `poteto-help/`、`correct/`、`no-prose/`、`ketchup/`、`ketchup-video/`、`benchmark-checklist/`、`statechart/` 的 SKILL 正文，还有 `docs/guide/` 里未在本轮 diff 中改写的段落。README、playbook 表、原则短文和指南里本轮新增的用户路径已中文化。
+- `statechart` 脚本测试里依赖 TLC（`TLA2TOOLS`）的用例在本机跳过；两条 Node 运行时断言失败（symlink launcher 的 stderr、`throw null` 的栈）在未改上游脚本的情况下复现，记为环境差异，不在本轮修改测试。
+- 根 README 插件表保持上游英文，因为 marketplace 校验要求描述与 `plugin.json` 逐字一致。中文安装说明只放在 `pstack/README.md`。

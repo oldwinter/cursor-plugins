@@ -1,26 +1,15 @@
 ---
 name: principle-model-the-domain
-description: "在写有状态逻辑、或代码分支很多、或跨文件重复同一种形态假设时应用。把领域编码进结构里，而不是散落一地的条件判断。"
+description: "Apply when writing stateful logic, or when code branches a lot or repeats a shape assumption across files."
 disable-model-invocation: true
 ---
 
 # Model the Domain（为领域建模）
 
-把真实领域编码进一个数据结构，而不是摊在一堆条件判断里。
+把领域编码进数据结构，而不是摊在一堆条件判断里。对的结构让非法状态无法表示，并删掉分支。
 
-**为什么：** 散落的 boolean、重复的形态假设、铺开在多个文件里的分支，都是偶然复杂度。匹配领域的结构让非法状态无法表示，并直接删掉分支。写代码时选对结构很便宜；事后再找回它看起来像一次 refactor，于是被一拖再拖。
+该用状态机就别用散落的 boolean 或阶段检查；该用类型化模型就别用松散参数；该用 map、registry 或 discriminated union 就别把分支铺在多个文件里；该用 reducer 就别临时 mutation；访问模式需要时用 index、queue 或规范化集合。
 
-**可用这类结构：**
+不要硬造。形态已经清晰、局部且不太可能长大时，保持无聊的代码。对那种只增加间接、却删不掉分支或非法状态的抽象保持怀疑。
 
-- 用状态机替代散落的 boolean、阶段或生命周期检查。
-- 用类型化对象/模型替代松散参数或重复的形态假设。
-- 用 map、registry、查找表或 discriminated union 替代铺开在多个文件里的分支。
-- 用 reducer 或 command/event 模型替代临时起意的状态 mutation。
-- 围绕一整块领域知识组织模块，而不是按 load、validate、transform、save 这种顺序切分。执行顺序不是 ownership。
-- 用一个小的模块边界收拢重复的行为、ownership 或不变量。
-- 在数据访问模式需要时用 queue、cache、index、graph/tree 或规范化集合。
-- 任何其他合适的结构。都不合适时，先弄清代码必须永远不允许什么、数据怎么被读，然后找到恰好编码这件事的结构。
-
-不要硬造抽象。如果当前形态已经清晰、局部且不太可能长大，无聊的代码更好。对那种只增加间接、却删不掉分支、重复规则、非法状态或生命周期风险的抽象保持怀疑。
-
-你漏用这条原则的标志：新功能给已有的 if/else 链又加了一个分支，或者出现第二个必须和第一个保持同步的 boolean。按时间顺序切分（temporal decomposition）是另一个标志：以阶段命名的模块会在各步骤间重复同样的领域规则。
+漏用这条原则的标志：功能给 if/else 链又加一个分支，或出现第二个必须和第一个保持同步的 boolean。

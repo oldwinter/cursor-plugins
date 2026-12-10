@@ -38,7 +38,7 @@ update 模式只挖 skill 上次变更之后的历史。它保留你没推翻过
 
 写 skill 会匹配到 [Authoring or modifying a skill playbook](../../skills/poteto-mode/playbooks/authoring-a-skill.md)，它经由 Cursor 内建 `create-skill` 路由、校验 frontmatter 和链接，并经由 Opening a PR playbook 交付结果。面向 agent 的文字比面向人类的文字门槛更高，因为一句没写好的话会变成某个未来 agent 遵循的指令。让 playbook 守住这道门槛，别徒手裸写 `SKILL.md`。
 
-有一个特例有自己的生成器：必须驱动你的 app 并证明行为的 skill 是 verification skill，改用 [`/create-verification-skill`](../../skills/create-verification-skill/SKILL.md) 和 [`/maintain-verification-skill`](../../skills/maintain-verification-skill/SKILL.md)。[验证并交付](./06-verify-and-ship.md#create-a-project-verification-skill)两个都讲了。
+有一个特例有自己的生成器：必须驱动你的 app 并证明行为的 skill 是 verification skill，改用 [`/create-verification-skill`](../../skills/create-verification-skill/SKILL.md) 和 [`/maintain-verification-skill`](../../skills/maintain-verification-skill/SKILL.md)。[验证并交付](./06-verify-and-ship.md#创建项目-verification-skill)两个都讲了。
 
 ## 用 `/technical-writing` 按标准写文档
 

@@ -47,7 +47,6 @@ Benny 需要外部配置和两个线上 Cursor automation。
 
 重载目标项目或在那里起一个 fresh agent。核实这些共享 pstack skill 能从项目 scope 解析：
 
-- `how`
 - `why`
 - `tdd`
 - `unslop`

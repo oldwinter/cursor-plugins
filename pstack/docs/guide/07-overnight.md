@@ -58,22 +58,22 @@ skill 交回摘要之前，会先在另一个模型家族上 spawn 一个 review
 
 上面的契约把一个任务推进到一个完成条件。有些夜晚装得更多：一串相互独立的改动，或一整盘工程。三个 playbook 把同一种信任放大。
 
-[Autopilot-full](../../skills/poteto-mode/playbooks/autopilot-full.md) 把一队相互独立的 PR 跑到合并。每个 PR 配一个 owner agent，从构建一路带到合并，且没有 owner 凭自己的裁决合并。一群全新 verifier 检查每个 merge-ready 的 head，只有干净的裁决才授权合并：
+[Autopilot-full](../../skills/poteto-mode/playbooks/autopilot-full.md) 把一队相互独立的 PR 跑到合并。每个 PR 配一个 owner agent，从构建一路带到合并，且没有 owner 凭自己的裁决合并。一群全新 verifier 检查 owner 的 code-ready head。之后的 rebase 或小修复用一个新 verifier，只有新行为或大块新 diff 才再叫完整 swarm。只有对将要合并的 patch 的干净裁决才授权合并：
 
 ```text
 /poteto-mode 对这队任务开 full autopilot。每项相互独立。我要早上之前合并完。
 ```
 
-[Autopilot-stack](../../skills/poteto-mode/playbooks/autopilot-stack.md) 跑同样的 owner 循环但不交付任何东西。你醒来面对的是一条线性的 base-branch stack，每一环都带 verifier 裁决，由你自己 review 并落地。当改动相互耦合、或你想在合并前亲眼过一遍时，选它不选 Autopilot-full：
+[Autopilot-stack](../../skills/poteto-mode/playbooks/autopilot-stack.md) 是不合并的 Autopilot-full。你醒来面对的是已验证的 PR，每个都带裁决，由你自己 review 并落地。只有当一个 PR 建在另一个 PR 之上时才堆叠。你想在任何东西合并前自己看过时，选它不选 Autopilot-full：
 
 ```text
-/poteto-mode 这五个改动开 autopilot，但堆成 stack、别交付。早上我自己落地。
+/poteto-mode 这五个改动开 autopilot，但别合并。早上我自己落地。
 ```
 
-[Orchestrate](../../skills/poteto-mode/playbooks/orchestrate.md) 用于活得比任何单个 agent 都久的工程：跨多天、大量 stacked PR、一个常驻 coordinator chat 之下的 subagent 舰队。coordinator 撰写 brief、收编 subagent 完成的东西、保持最底层未合并 PR 常绿，且自己从不写代码。它是刻意做重的机器。如果一个 agent 一个会话就能干完，playbook 自己也会把你路由回上面的 overnight 契约：
+一整项工程，比如跨很多包的迁移，没有自己的 playbook。`/poteto-mode` 把大型或横切工作路由到 [`/figure-it-out`](../../skills/figure-it-out/SKILL.md)，由它为这次运行设计一套严谨流程：
 
 ```text
-/poteto-mode orchestrate 这次 store 迁移。负责到每个包都转换完并合并为止。我每天来查两次。
+/poteto-mode 这次 store 迁移。负责到每个包都转换完并合并为止。我每天来查两次。
 ```
 
 **陷阱：** 时长不是完成条件。"在这上面干 4 小时"没给 agent 任何可检查的东西，你醒来会得到四小时的动作而不是结果。给 `/loop` 一个能 pass 或 fail 的谓词。

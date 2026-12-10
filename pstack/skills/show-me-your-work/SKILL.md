@@ -21,7 +21,7 @@ disable-model-invocation: true
 - **evidence.** 能证明它的链接或路径：commit SHA、PR 号、`file:line`、或产物/trace/截图路径。绝不写段落。
 - **result.** 结果或谓词状态：`tests green`、`reverted`、`pixel-diff 0`、`INCONCLUSIVE`、`open`。
 
-一个例子，大白话写得让 reviewer 一眼看懂。仅供示意——别把这些行抄进真实日志。
+一个例子，大白话写得让 reviewer 一眼看懂。
 
 ```
 ts	phase	decision	why	evidence	result
@@ -39,6 +39,8 @@ ts	phase	decision	why	evidence	result
 
 记决策点和 checkpoint，不是每个动作：选了一个岔路、一个单元完成及其验证结果、一次 pivot 或 revert 及其触发、浮出的 blocker、修掉的 gate。循环 run 每轮迭代一行。琐碎和自明的跳过。
 
+一次 run 是一段 agent 对话，包括它后面的轮次和对它的摘要。pickup、替换 agent 或新聊天都是新 run。一次 run 往已有行的日志里追加时，它的第一行 phase 是 `start`，另一段 run 的 `start` 行之后它的第一行也是。所以后来回到这份日志的 run，先读最后几行，看中间是不是有别的 run 写过。`start` 行点名它之前、这次 run 没写的那些行的 `ts` 范围，evidence 点名这次 run，比如 agent id。`start` 不用在别的地方。
+
 ## 放哪
 
 默认日志是工作产物，不提交。放在工作目录的 `decisions.tsv`，多路并行时放 `.audit/<task-slug>.tsv`，别进 git。
@@ -47,24 +49,22 @@ ts	phase	decision	why	evidence	result
 
 ## 规则
 
-- 一行就是一个决策或 checkpoint。
 - 只追加。错误的决定用一行新记录盖过它。绝不编辑或删历史。
 - 优先已提交脚本产出的证据，而非手工一次性产物（**encode-lessons-in-structure** 原则 skill）。
 
 ## 对照 transcript 审计日志
 
-run 结束、交回之前，检查日志说了实话。读当前工作区 `agent-transcripts/` 目录下本次 run 的 transcript（系统提示里有路径）。不要 glob `~/.cursor/projects/*/`——那会读到无关的私密聊天。把日志和实际发生的事对一遍：
+run 结束、交回之前，检查日志说了实话。读当前工作区 `agent-transcripts/` 目录下本次 run 的 transcript（系统提示里有路径）。不要 glob `~/.cursor/projects/*/`——那会读到无关的私密聊天。把这次 run 的行和实际发生的事对一遍。每一段从这次 run 的某个 `start` 行开始；这次 run 创建日志时从第一行开始，到下一次别的 run 的 `start` 行结束：
 
-- 每行对应一个真实动作。删掉编造或许愿式条目。
-- 每行的证据可解析、且确实显示该行声称的东西。
+- 检查每行都对应一个真实决策或动作。
+- 检查每行的证据可解析、且确实显示该行声称的东西。
 - 影响了工作却没记的岔路、pivot 或被放弃的方案是缺口。补上。
-- 删掉凑数行。
 
-修日志，不修故事。工作和某行声称的不一样，是那行错了。
+纠正日志，不修故事。审计绝不编辑或删除一行，哪怕是编造的。某行既不是真实决策也不是真实动作，或其声称或证据是错的，就追加一行盖过它：写下实际发生的事，并给一个能解析的指针。这次审计不检查这次 run 段落之外的行。如果这次 run 自己的工作显示其中一行是错的，像对待任何错误决定一样盖过它。
 
 ## 跨模型 review 这条轨迹
 
-交回之前，在一个与干活不同的模型族上 spawn 一个 subagent。自我 review 不能替代。subagent 读审计轨迹和本次 run 的 transcript，然后标出用户该注意的地方。不是重做工作，是扫有什么次优或有风险的。
+交回之前，在一个与干活模型不同厂商的模型上 spawn 一个 subagent。自我 review 不能替代。subagent 读审计轨迹和本次 run 的 transcript，然后标出用户该注意的地方。不是重做工作，是扫有什么次优或有风险的。按 **poteto-mode** skill 的 Subagents 节，按任务给每个 subagent 选 reasoning 档位。
 
 - 证据弱或缺失的决策。
 - 跳过或空口声称的验证步骤（transcript 里没证明）。

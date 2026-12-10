@@ -12,7 +12,7 @@ disable-model-invocation: true
 | 规则 | 摘要 |
 |------|---------|
 | Discriminated union | 用 `kind` 字面量判别字段建模变体，让不可能的状态不可表示。不用 optional 字段袋。 |
-| Branded type | 原始类型打 `& { readonly __brand: "X" }` brand，防止混用。在边界校验一次。 |
+| Branded type | 原始类型打 `& { readonly __brand: "X" }` brand，防止混用。在边界校验一次。brand 来自真正验证的 type guard（`input is AgentId`），绝不来自 `as`。 |
 | 构造式建模 | 建出让非法值构造不出来的形态。非空用 `[T, ...T[]]`，偶数长度用 `[T, T][]`，区间用 `start` 加 `duration`。不是运行时守卫，也不是指望 refinement type。 |
 | 最简全函数类型 | 其上每个操作都全（total）时保持 `T[]`。只在松散类型逼出 `!`、cast 或 "should never happen" throw 的地方加强到 `NonEmpty<T>`。 |
 | `unknown` 而非 `any` | 外部数据是 `unknown`。 |

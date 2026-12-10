@@ -1,23 +1,14 @@
 ---
 name: principle-fix-root-causes
-description: "调试时应用。把每个症状追溯到根因并在根因处修复；先复现，追问为什么直到抵达根因，抵制那些只是让崩溃安静下来的 nil-check 守卫。"
+description: "Apply when debugging. Trace each symptom back to the first place the system went wrong and fix it there. A guard is a fix only when the state it handles is legitimate."
 disable-model-invocation: true
 ---
 
 # Fix Root Causes（修根因）
 
-调试时，不修症状。把每个问题追溯到根因，在根因处修复。
+修故障，不修它冒出来的地方。根因是系统第一次做了不该做的事，或没处理它本该处理的状态。
 
-**为什么：** 症状修复会堆积。每个 workaround 都让系统更难推理，而真正的 bug 还在。根因修复前期更慢，但减少总调试时间。
-
-**模式：**
-- 先复现
-- 追问"为什么"，直到撞上根因
-- 不要加守卫（用 nil check 让崩溃安静下来就是症状修复）
-- 如果一个 workaround 需要一整段注释来合理化，那是代码错了（修代码，不是修注释）
-- 检查模式而不只是实例（grep 同样的模式，修掉所有实例）
-- 卡住时上 instrumentation，别猜（加日志，读真正的报错）
-
-**重启类 bug：先怀疑状态再怀疑代码**
-
-当某物"重启后失效"时，先怀疑陈旧的持久化状态：config 文件、cache、lock 文件、序列化状态。如果清掉某个状态文件就恢复行为，把状态校验作为修复优先项。
+- 先复现。追问“为什么”，直到答案是代码里的一个错误决策。卡住时加 instrumentation，读真实状态。
+- 问触发症状的状态是否合法。合法，就在代码坏掉的地方处理它。它本不该存在，那里的检查就是把 bug 藏起来，去找是什么造出了它。守卫、重试、吞掉的错误、夹紧的值和丢掉的状态，都是藏 bug 的常见方式。
+- 修模式，不修单个实例。找出每一处同样的故障。
+- 如果那个决定性事实挖得很深，就提出一个便宜、常开的信号，让它第一眼就能露出来。

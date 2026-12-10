@@ -29,7 +29,7 @@
 - 工具型和 debug bot 当作证据，不算移交或修复归属。
 - 允许 subagent 帮忙，但它们不能发 slack、不能拿 slack 凭据。
 - 整个 pack 提交到目标仓库的 `.cursor/automations/benny/`。其中的 `SKILL.md` 文件是直接给 automation 的指令，不是注册的 plugin skill。
-- pstack 只经目标仓库提交的 `.cursor/settings.json` 启用，用于 `how`、`why`、`tdd`、`unslop` 和必需的 principle skill 这些共享依赖。
+- pstack 只经目标仓库提交的 `.cursor/settings.json` 启用，用于 `why`、`tdd`、`unslop` 和必需的 principle skill 这些共享依赖。
 - 每个线上 automation prompt 直接读它提交的那份 operational 文件。不要 plugin 缓存路径、复制的摘录、或 slash-skill 发现。
 - 用户拥有的配置、feature map、routing map 和 secret 放在 `.cursor/automations/benny/` 之外，pack 刷新覆盖不了它们。
 - 频道坐标、tracker 访问、control adapter 或 feature map 缺失或不确定时，两个 automation 都 fail closed。
@@ -76,7 +76,7 @@
 
 保留每个无关设置和 plugin。现有文件用 jsonc 时保留注释和合法 jsonc 语法。
 
-我要来自目标仓库根下 fresh agent 的验证：确认 pstack 的 `how`、`why`、`tdd`、`unslop` 和 benny 用到的 principle skill 在项目 scope 内可解析。当前会话加载的或 user-scope 安装的 skill 不算数。
+我要来自目标仓库根下 fresh agent 的验证：确认 pstack 的 `why`、`tdd`、`unslop` 和 benny 用到的 principle skill 在项目 scope 内可解析。当前会话加载的或 user-scope 安装的 skill 不算数。
 
 如果项目级 plugin 不可用或任何共享依赖解析不了，停下并说明什么失败了。不要把 `.cursor/automations/benny/skills/` 加进 plugin manifest，也别指望它的文件出现在 slash-skill 列表里。
 
